@@ -1,0 +1,18 @@
+services:
+  app:
+    build:
+      context: ./_docker/python
+      args:
+        PYTHON_VERSION: ${PYTHON_VERSION:?set PYTHON_VERSION in .env}
+    env_file:
+      - ./src/.env
+    volumes:
+      - ./src:/app
+      - pip-venv:/opt/venv
+      - pip-cache:/root/.cache/pip
+    stdin_open: true
+    tty: true
+
+volumes:
+  pip-venv:
+  pip-cache:
