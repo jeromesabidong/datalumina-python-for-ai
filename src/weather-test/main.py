@@ -1,7 +1,7 @@
-import requests
 from datetime import datetime, timedelta
 import pandas as pd
 import matplotlib.pyplot as plt
+from weather_api import forecast as weather_forecast
 import os
 
 # calculate date range
@@ -16,32 +16,16 @@ end_date = today.strftime(date_format)
 # my location weather
 lat = 37.54622
 lon = 126.8468
-url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=temperature_2m_min,temperature_2m_max&start_date={start_date}&end_date={end_date}"
 
-response = requests.get(url)
-data = response.json()
-
-# sample response
-sample_response = """{
-'latitude': 37.55, 
-'longitude': 126.875, 
-'generationtime_ms': 0.05137920379638672, 
-'utc_offset_seconds': 0, 
-'timezone': 'GMT', 
-'timezone_abbreviation': 'GMT', 
-'elevation': 25.0, 
-'daily_units': {'time': 'iso8601', 'temperature_2m_min': '°C', 'temperature_2m_max': '°C'}, 
-'daily': {
-    'time': ['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'], 
-    'temperature_2m_min': [-1.8, -0.9, 5.6, 2.1, 4.0, 0.6, 1.9, 5.0], 
-    'temperature_2m_max': [7.5, 5.7, 14.2, 11.2, 10.1, 10.5, 9.4, 9.8]
-    }
+request_params = {
+    "daily": "temperature_2m_min,temperature_2m_max",
+    "start_date": start_date, 
+    "end_date": end_date
 }
-"""
-
-daily_data = data['daily']
+data = weather_forecast(lat, lon, request_params)
 
 # ------- pandas --------
+daily_data = data['daily']
 df = pd.DataFrame({
     'date': daily_data['time'], 
     'max_temp': daily_data['temperature_2m_max'],
