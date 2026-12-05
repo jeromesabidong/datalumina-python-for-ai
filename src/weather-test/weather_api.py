@@ -22,14 +22,15 @@ sample_response = """{
 }
 """
 
-def forecast(lat, lon, additional_params = {"current": "temperature_2m"}):
+
+def forecast(lat, lon, additional_params={"current": "temperature_2m"}):
     return get_location_weather(lat, lon, additional_params)
 
-def get_location_weather(latitude, longitude, additional_params = {"current": "temperature_2m"}):
-    params = {
-        "latitude": latitude, 
-        "longitude": longitude
-    }
+
+def get_location_weather(
+    latitude, longitude, additional_params={"current": "temperature_2m"}
+):
+    params = {"latitude": latitude, "longitude": longitude}
 
     # expects to merge params with additional params
     params.update(additional_params)
