@@ -1,8 +1,12 @@
 from datetime import datetime, timedelta
+from weather_api import forecast as weather_forecast
+from dotenv import load_dotenv
 import pandas as pd
 import matplotlib.pyplot as plt
-from weather_api import forecast as weather_forecast
 import os
+
+# load env vars
+load_dotenv()
 
 # calculate date range
 today = datetime.now()
@@ -14,8 +18,8 @@ start_date = week_ago.strftime(date_format)
 end_date = today.strftime(date_format)
 
 # my location weather
-lat = 37.54622
-lon = 126.8468
+lat = os.environ.get('DEFAULT_LATITUDE', 0)
+lon = os.environ.get('DEFAULT_LONGITUDE', 0)
 
 request_params = {
     "daily": "temperature_2m_min,temperature_2m_max",
@@ -43,7 +47,7 @@ plt.plot(df['date'], df['min_temp'], marker='o', label='Min Temp')
 # Add labels and title
 plt.xlabel('Date')
 plt.ylabel('Temperature (°C)')
-plt.title('Paris Weather - Past 7 Days')
+plt.title(f'Paris Weather ({lat},{lon}) - Past 7 Days')
 plt.legend()
 
 # Rotate x-axis labels for readability
@@ -51,12 +55,12 @@ plt.xticks(rotation=45)
 plt.tight_layout()
 
 # Save the plot
-plt.savefig('data/weather_chart.png')
+plt.savefig('output/weather_chart.png')
 plt.show()
 
 # -------- os ---------
 if not os.path.exists('data'):
     os.makedirs('data')
 
-df.to_csv('data/paris_weather.csv', index=False)
-print("Data saved to data/paris_weather.csv")
+df.to_csv(f'output/paris_weather_{lat}_{lon}.csv', index=False)
+print("Data saved to output/paris_weather.csv")

@@ -1,19 +1,14 @@
-import requests
+class Location:
+    def __init__(self, latitude, longitude):
+        self.latitude = latitude
+        self.longitude = longitude
 
-base_url = f"https://api.open-meteo.com/v1"
+    def tuplize(self):
+        return (self.latitude, self.longitude)
 
-def get_location_temp_json(latitude, longitude, default_info = "temperature_2m"):
-    endpoint = f"/forecast?longitude={longitude}&latitude={latitude}&current={default_info}"
+# my location weather
+lat = 37.54622
+lon = 126.8468
+my_location = Location(lat, lon)
 
-    return requests.get(f"{base_url}{endpoint}").json()
-
-
-latitude = 48.85
-longitude = 2.35
-
-data = get_location_temp_json(latitude, longitude)
-
-curr_temperature = data["current"]["temperature_2m"]
-unit = data["current_units"]["temperature_2m"]
-
-print(f"It's {curr_temperature}{unit} now!")
+print(my_location.tuplize())
