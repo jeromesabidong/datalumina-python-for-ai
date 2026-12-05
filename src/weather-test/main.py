@@ -1,9 +1,10 @@
-from datetime import datetime, timedelta
-from weather_api import forecast as weather_forecast
-from dotenv import load_dotenv
-import pandas as pd
-import matplotlib.pyplot as plt
 import os
+from datetime import datetime, timedelta
+
+import matplotlib.pyplot as plt
+import pandas as pd
+from dotenv import load_dotenv
+from weather_api import forecast as weather_forecast
 
 # load env vars
 load_dotenv()

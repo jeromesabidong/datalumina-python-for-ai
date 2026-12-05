@@ -1,6 +1,6 @@
 # python-for-ai
 
-Small Python scripts for learning the basics used in AI and data work: calling APIs, handling data with pandas, plotting with matplotlib and exporting files. Everything runs in Docker, so you don't need a local Python install.
+Small Python scripts for learning the basics used in AI and data work: calling APIs, handling data with pandas, plotting with matplotlib and exporting files. Everything runs in Docker, with [uv](https://docs.astral.sh/uv/) managing dependencies, so you don't need a local Python or uv install.
 
 ## Requirements
 
@@ -24,10 +24,20 @@ Small Python scripts for learning the basics used in AI and data work: calling A
 3. Install the dependencies:
 
    ```sh
-   docker compose run --rm app pip install -r requirements.txt
+   docker compose run --rm app uv sync --locked
    ```
 
-   Packages are installed into a virtual environment stored in a Docker volume, so they persist between runs. Run this again when `src/requirements.txt` changes.
+   Packages are installed into a virtual environment stored in a Docker volume, so they persist between runs. Run this again when `src/uv.lock` changes.
+
+## Running scripts
+
+```sh
+docker compose run --rm app python main.py
+docker compose run --rm -w /app/weather-test app python main.py
+docker compose run --rm -w /app/sales-analysis app python analyzer.py
+```
+
+The `weather-test` and `sales-analysis` scripts use relative paths, so `-w` runs them from their own folder.
 
 ## Configuration
 
@@ -42,8 +52,10 @@ After changing `PYTHON_VERSION`, rebuild the image. The existing virtual environ
 ```sh
 docker compose down --volumes
 docker compose build
-docker compose run --rm app pip install -r requirements.txt
+docker compose run --rm app uv sync --locked
 ```
+
+The version must satisfy `requires-python` in `src/pyproject.toml` (currently `>=3.13`).
 
 ## Interactive shell
 
@@ -53,11 +65,16 @@ docker compose run --rm app bash
 
 `src/` is mounted at `/app`, so edits on your machine apply immediately.
 
-## Adding a package
+## Managing packages
 
-```sh
-docker compose run --rm app sh -c "pip install <package> && pip freeze > requirements.txt"
-```
+| Task              | Command                                                                    |
+| ----------------- | -------------------------------------------------------------------------- |
+| Add a package     | `docker compose run --rm app uv add <package>`                             |
+| Remove a package  | `docker compose run --rm app uv remove <package>`                          |
+| Upgrade a package | `docker compose run --rm app sh -c "uv lock -P <package> && uv sync"`      |
+| List packages     | `docker compose run --rm app uv tree`                                      |
+
+Commit both `src/pyproject.toml` and `src/uv.lock` after any change.
 
 ## Project structure
 
@@ -68,11 +85,14 @@ docker compose run --rm app sh -c "pip install <package> && pip freeze > require
 ├── .env.example
 └── src/
     ├── main.py
-    ├── requirements.txt
+    ├── pyproject.toml
+    ├── uv.lock
     ├── .env.example
     ├── weather-test/
-    │   ├── weather_main.py
-    │   └── data/
+    │   ├── main.py
+    │   ├── weather_api.py
+    │   ├── data/
+    │   └── output/
     └── sales-analysis/
         ├── analyzer.py
         ├── data/

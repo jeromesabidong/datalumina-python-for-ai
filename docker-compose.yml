@@ -8,11 +8,11 @@ services:
       - ./src/.env
     volumes:
       - ./src:/app
-      - pip-venv:/opt/venv
-      - pip-cache:/root/.cache/pip
+      - uv-venv:/opt/venv
+      - uv-cache:/root/.cache/uv
     stdin_open: true
     tty: true
 
 volumes:
-  pip-venv:
-  pip-cache:
+  uv-venv:
+  uv-cache:
